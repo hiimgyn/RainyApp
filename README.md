@@ -16,8 +16,8 @@ cd src-tauri && cargo tauri dev      # hoặc: cargo tauri build
 ```
 
 ## Web qua domain
-Đang chạy tại https://rainy75-config.vercel.app (Vercel project `rainy75-config`).
-Deploy lại: `cd web && vercel deploy --prod`
+Đang chạy tại https://rainy.hiimgyn.cloud (Vercel project `rainyapp`, Root Directory = `web`).
+Push lên `main` là Vercel tự deploy.
 
 `web/` là static site; deploy lên bất kỳ host HTTPS nào (WebHID bắt buộc HTTPS, chỉ Chrome/Edge).
 Bàn phím phải cắm vào **máy đang mở trình duyệt**. Linux cũng cần udev rule ở trên.

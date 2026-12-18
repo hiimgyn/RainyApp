@@ -67,7 +67,7 @@ plug it in, connect, and you're editing.
 ### Desktop app
 
 Download the installer from [**Releases**](https://github.com/hiimgyn/RainyApp/releases/latest):
-`Rainy75 Config_x.y.z_x64-setup.exe` for Windows, `.AppImage` or `.deb` for Linux.
+`…_x64-setup.exe` (or `.msi`) for Windows, `.AppImage`, `.deb` or `.rpm` for Linux.
 The app checks for new versions on launch and offers to update in place.
 
 To build it yourself ([Tauri](https://tauri.app), needs Rust and Node.js):

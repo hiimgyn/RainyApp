@@ -48,7 +48,9 @@
   #hint { position: absolute; inset: 26px 28px 0; display: grid; place-items: center; pointer-events: none; }
   #hint p { margin: 0; padding: 12px 18px; border-radius: 10px; background: #24303be6; color: var(--mist); max-width: 34ch; text-align: center; }
 
-  .layers { display: flex; gap: 4px; margin: 18px 0 0; }
+  .below { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .layers { display: flex; gap: 4px; }
+  #download { color: var(--cobalt); font-weight: 600; font-size: 14px; }
   .layers button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--puddle); font-weight: 600; }
   .layers button[aria-pressed=true] { background: var(--ink); color: var(--mist); }
 
@@ -105,7 +107,10 @@
 <div class="stage">
   <svg id="board" role="group" aria-label="Bàn phím"></svg>
   <div id="hint"><p>Cắm Rainy75 bằng dây USB hoặc dongle 2.4G, rồi bấm Kết nối bàn phím.</p></div>
-  <div class="layers" id="layers" aria-label="Layer"></div>
+  <div class="below">
+    <div class="layers" id="layers" aria-label="Layer"></div>
+    <a id="download" title="File JSON gốc của Wobkey cho phiên bản và chế độ đang chọn, dùng cho usevia.app">Tải file JSON cho VIA</a>
+  </div>
 </div>
 
 <main>

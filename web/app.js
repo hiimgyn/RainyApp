@@ -5,7 +5,7 @@ const U = 60, PAD = 0.45; // svg units per key, case border in keys
 const SWATCHES = ['#ff2a2a', '#ff8a00', '#ffd400', '#3ddc4a', '#00c8ff', '#2b5fd9', '#9b4dff', '#ff3db8', '#ffffff'];
 const DUR = [3.2, 2.4, 1.8, 1.2, 0.8]; // preview ripple per speed step
 
-let via = null, def, layout, km = null, layer = 0, sel = -1, hasLight = true;
+let via = null, def, layout, mode = 'usb', custom = false, km = null, layer = 0, sel = -1, hasLight = true;
 let light = { br: 6, fx: 1, sp: 2, h: 0, s: 255 }; // preview before connecting
 [light.h, light.s] = hexToHS('#2b5fd9');
 
@@ -45,12 +45,18 @@ async function useVariant(id) {
   if (id === 'file') return $('jsonfile').click();
   localStorage.variant = id;
   $('variant').value = id;
-  await useDef(await (await fetch(`layouts/${id}.json`)).json());
+  custom = false;
+  await useDef(await (await fetch(fileOf())).json());
 }
+// the exact Wobkey file for the variant + connection mode (USB / 2.4G differ only in productId)
+const fileOf = () => `layouts/${localStorage.variant}-${mode}.json`;
 async function useDef(json) {
   def = json;
   layout = parseLayout(def.layouts.keymap);
   sel = -1;
+  $('download').hidden = custom;
+  $('download').href = fileOf();
+  $('download').download = `Rainy75-${localStorage.variant}-${mode}.json`;
   if (via) await readKeyboard(); else renderAll();
 }
 
@@ -61,7 +67,8 @@ async function connect() {
     const t = window.__TAURI__ ? tauriTransport() : await webhidTransport();
     via = new Via(t);
     const [proto, pid] = [await via.protocol(), await t.pid()];
-    await readKeyboard();
+    mode = pid === 0x5088 ? '24g' : 'usb';
+    if (custom) await readKeyboard(); else await useDef(await (await fetch(fileOf())).json());
     if (proto < 12) return status(`VIA v${proto}: bấm phím VIA V2 V3 trên bàn phím để chuyển sang V3`, 'err');
     status(`${PID_MODE[pid] || hex4(pid)}, VIA v${proto}`, 'live');
     $('connect').textContent = 'Đọc lại';
@@ -162,7 +169,7 @@ function renderAll() { renderBoard(); renderLayers(); renderPalette(); renderCur
 $('connect').onclick = connect;
 $('variant').onchange = (e) => useVariant(e.target.value).catch(fail);
 $('jsonfile').onchange = async (e) => {
-  try { await useDef(JSON.parse(await e.target.files[0].text())); status(`Đang dùng ${e.target.files[0].name}`); }
+  try { custom = true; await useDef(JSON.parse(await e.target.files[0].text())); status(`Đang dùng ${e.target.files[0].name}`); }
   catch (err) { fail(err); }
   $('variant').value = localStorage.variant || VARIANTS[0].id;
 };

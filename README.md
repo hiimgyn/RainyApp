@@ -25,9 +25,10 @@ Thử local: `cd web && python3 -m http.server` → http://localhost:8000
 
 ## Ghi chú
 - Cắm dây USB, chế độ có dây. Firmware phải ở VIA V3 (phím custom "VIA V2 V3").
-- Hỗ trợ đủ 8 file JSON chính thức của Wobkey. Bản USB và 2.4G giống hệt nhau (chỉ khác PID 0x5055/0x5088),
-  nên `web/layouts/` chỉ cần 4 layout: `ansi-rgb`, `ansi-lite`, `iso`, `jis`. Chọn bản ở menu trên cùng;
-  chế độ có dây/2.4G tự nhận qua PID; tab Đèn tự ẩn nếu firmware không có RGB (bản Lite).
+- `web/layouts/` chứa nguyên 8 file JSON gốc của Wobkey: `{ansi-rgb,ansi-lite,iso,jis}-{usb,24g}.json`
+  (cặp USB/2.4G chỉ khác productId 0x5055/0x5088; test kiểm tra điều này). Chọn bản ở menu trên cùng;
+  app tự nạp file USB hay 2.4G theo PID khi kết nối; tab Đèn tự ẩn nếu firmware không có RGB (bản Lite).
+  Link "Tải file JSON cho VIA" tải đúng file đang dùng để nạp vào usevia.app.
 - LED: kênh custom 3 (`qmk_rgb_matrix`): brightness 0–9, effect 0–18, speed 0–4, color [hue, sat]. Bấm "Lưu" để ghi EEPROM.
 - Font Be Vietnam Pro (SIL OFL) đóng gói trong `web/fonts/` để chạy offline.
 - Test: `node web/via.test.mjs`

@@ -47,7 +47,7 @@ const [oh, os] = hexToHS('#ff8000'); // 8-bit hue: round trip is close, not exac
 assert.ok(Math.abs(oh - 21) <= 1 && os === 255);
 
 for (const v of VARIANTS) {
-  const json = JSON.parse(readFileSync(new URL(`./layouts/${v.id}.json`, import.meta.url)));
+  const json = JSON.parse(readFileSync(new URL(`./layouts/${v.id}-usb.json`, import.meta.url)));
   const keys = parseLayout(json.layouts.keymap);
   const ids = keys.map((k) => `${k.row},${k.col}`);
   assert.equal(new Set(ids).size, ids.length, `${v.id}: duplicate matrix position`);
@@ -56,9 +56,12 @@ for (const v of VARIANTS) {
   assert.deepEqual([esc.x, esc.y], [0, 0]);
   const opts = json.menus?.[0].content[0].content[1].options;
   if (opts) assert.deepEqual(opts.map(([, i]) => i), EFFECTS.map((_, i) => i), `${v.id}: effect list changed`);
+  const g = JSON.parse(readFileSync(new URL(`./layouts/${v.id}-24g.json`, import.meta.url)));
+  assert.deepEqual([json.productId, g.productId], ['0x5055', '0x5088'], `${v.id}: PIDs`);
+  assert.deepEqual({ ...g, productId: 0 }, { ...json, productId: 0 }, `${v.id}: USB and 2.4G files differ beyond productId`);
   console.log(`${v.id}: ${keys.length} keys`);
 }
-const iso = parseLayout(JSON.parse(readFileSync(new URL('./layouts/iso.json', import.meta.url))).layouts.keymap);
+const iso = parseLayout(JSON.parse(readFileSync(new URL('./layouts/iso-usb.json', import.meta.url))).layouts.keymap);
 const enter = iso.find((k) => k.row === 2 && k.col === 13);
 assert.deepEqual([enter.w, enter.w2, enter.h2, enter.x2], [1.6, 1.4, 2, 0.2]); // L-shaped ISO enter
 assert.equal(keycodeGroups([{ shortName: 'BT 1' }]).at(-1)[1][0][0], 0x7e00);

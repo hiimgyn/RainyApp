@@ -4,153 +4,309 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainy75</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 7 14.5 7 19a9 9 0 0 0 18 0c0-4.5-4-9-9-16z' fill='%233d6ef5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root {
-    --overcast: #dce1e6; --mist: #eef1f4; --ink: #24303b; --puddle: #7a8a99; --line: #c3cbd3;
-    --case: #46535f; --cap: #f4f4f1; --cobalt: #2b5fd9; --warn: #b3401e;
-    font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink);
+    --bg: #eef1f7; --panel: #ffffff; --soft: #f5f7fb; --edge: #e4e8f0; --edge-2: #d5dbe6;
+    --text: #1d2433; --dim: #687187; --faint: #9aa2b4;
+    --accent: #3d6ef5; --accent-soft: #e7eefe; --ok: #22b573; --warn: #e5533d;
+    --glow: #3d6ef5; --hue: #ff0000;
+    font: 14px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--text);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #cfd6dd 0, var(--overcast) 340px); }
+  body { margin: 0; min-height: 100vh; background: var(--bg); }
   button, select, input { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-  header { max-width: 1180px; margin: 0 auto; padding: 22px 28px 0; display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; }
-  .brand { font-weight: 800; font-size: 26px; letter-spacing: -0.03em; margin: 0; }
-  .brand span { font-weight: 400; color: var(--puddle); }
-  select#variant { border: 1px solid var(--line); background: var(--mist); border-radius: 8px; padding: 7px 10px; }
-  #status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--puddle); }
-  #status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-  #status.live { color: var(--ink); }
-  #status.live::before { background: #2f9e6a; box-shadow: 0 0 0 3px #2f9e6a33; }
+  .app { display: grid; grid-template-columns: 232px minmax(0, 1fr) 400px; grid-template-rows: auto 1fr;
+         grid-template-areas: "side top top" "side center right"; gap: 18px 20px; padding: 18px 22px 22px 0; min-height: 100vh; }
+
+  /* sidebar */
+  .side { grid-area: side; display: flex; flex-direction: column; gap: 6px; padding: 26px 14px 0 18px; margin-top: -18px; position: sticky; top: 0; height: 100vh;
+          background: #f8f9fc; border-right: 1px solid var(--edge); }
+  .brand { display: flex; align-items: center; gap: 10px; margin: 0 0 22px 8px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .nav button { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 12px 14px; border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--dim); text-align: left; }
+  .nav button:hover { background: var(--soft); color: var(--text); }
+  .nav button[aria-current=true] { background: var(--accent-soft); color: var(--accent); }
+  .devcard { margin-top: auto; margin-bottom: 18px; padding: 18px; border-radius: 18px; background: linear-gradient(160deg, #e9eefc, #dfe6fb); }
+  .devcard svg.kb { width: 100%; height: auto; margin-bottom: 12px; }
+  .devcard b { display: block; font-size: 16px; }
+  .devcard > span { display: block; color: var(--dim); font-size: 12.5px; }
+  .devcard dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12.5px; }
+  .devcard dt { color: var(--dim); }
+  .devcard dd { margin: 0; font-weight: 600; text-align: right; }
+
+  /* top bar */
+  .top { grid-area: top; display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .top > label { font-weight: 700; font-size: 15px; white-space: nowrap; flex: none; }
+  .pick { position: relative; flex: none; }
+  .pick select { appearance: none; border: 1px solid var(--edge-2); background: var(--panel); border-radius: 12px; padding: 10px 40px 10px 14px; cursor: pointer; font-weight: 500; min-width: 250px; }
+  .pick::after { content: ''; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; margin-top: -5px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+  #status { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); font-weight: 500; }
+  #status::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); margin-right: 8px; vertical-align: 1px; }
+  #status.live { color: var(--text); }
+  #status.live::before { background: var(--ok); box-shadow: 0 0 0 4px #22b57324; }
   #status.err { color: var(--warn); }
   #status.err::before { background: var(--warn); }
-  .btn { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; background: var(--ink); color: var(--mist); }
-  .btn.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  .btn:hover { filter: brightness(1.15); }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--edge); flex: none; }
+  .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 8px; cursor: pointer; color: var(--dim); font-weight: 600; }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; flex: none; border: 1px solid transparent; border-radius: 12px; padding: 10px 18px; font-weight: 600; cursor: pointer;
+         background: var(--accent); color: #fff; box-shadow: 0 6px 16px -6px #3d6ef599; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.quiet { background: var(--panel); color: var(--text); border-color: var(--edge-2); box-shadow: none; }
+  .btn svg.i { width: 18px; height: 18px; }
 
-  /* the board is the hero */
-  .stage { max-width: 1180px; margin: 0 auto; padding: 26px 28px 0; position: relative; }
-  #board { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 24px #24303b38); }
-  #board .k { cursor: pointer; }
+  /* center */
+  .center { grid-area: center; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .stage { position: relative; }
+  #board { width: 100%; height: auto; display: block; filter: drop-shadow(0 14px 22px #1d243340); }
+  #board .k { cursor: pointer; transition: transform .09s ease-out; }
+  #board .k .face { transition: fill .12s; }
   #board .k:hover .face { fill: #ffffff; }
-  #board .k.mod:hover .face { fill: #cbd4dc; }
-  #board .k.on .face { fill: var(--cobalt); }
+  #board .k.mod:hover .face { fill: #eef1f6; }
+  #board .k.on .face { fill: var(--accent); }
   #board .k.on text { fill: #fff; }
-  #board text { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; fill: var(--ink); pointer-events: none; }
+  #board text { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; fill: #2a3242; pointer-events: none; }
+  /* typing feedback: the pressed cap sinks and lights up, a ripple in the LED colour spreads out */
+  #board .k.down { transform: translateY(3px); transition-duration: .03s; }
+  #board .k.down .face { fill: color-mix(in srgb, var(--glow) 22%, #fff); transition-duration: .03s; }
+  #ripples circle { fill: none; stroke: var(--glow); transform-box: fill-box; transform-origin: center; pointer-events: none;
+                    animation: ripple-out .75s cubic-bezier(.15, .7, .3, 1) forwards; }
+  #ripples circle + circle { animation-delay: .1s; opacity: 0; }
+  @keyframes ripple-out { 0% { transform: scale(.2); opacity: .9; stroke-width: 7; } 100% { transform: scale(2.8); opacity: 0; stroke-width: .5; } }
   #glow rect { transition: fill .3s, opacity .3s; }
-  #glow.fx rect { animation: ripple var(--dur, 2s) ease-in-out infinite; animation-delay: calc(var(--d) * var(--dur, 2s) / -16); }
-  @keyframes ripple { 50% { opacity: .15; } }
-  @media (prefers-reduced-motion: reduce) { #glow.fx rect { animation: none; } }
-  #hint { position: absolute; inset: 26px 28px 0; display: grid; place-items: center; pointer-events: none; }
-  #hint p { margin: 0; padding: 12px 18px; border-radius: 10px; background: #24303be6; color: var(--mist); max-width: 34ch; text-align: center; }
+  #glow.fx rect { animation: pulse var(--dur, 2s) ease-in-out infinite; animation-delay: calc(var(--d) * var(--dur, 2s) / -16); }
+  @keyframes pulse { 50% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) { #glow.fx rect { animation: none; } #ripples { display: none; } }
+  #hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  #hint p { margin: 0; padding: 14px 22px; border-radius: 14px; background: #ffffffee; box-shadow: 0 16px 40px -12px #1d243366; max-width: 40ch; text-align: center; }
+  .below { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .layers { background: none; border: 0; padding: 0; gap: 6px; }
+  .layers:empty { visibility: hidden; }
+  .layers button { padding: 7px 16px; border-radius: 10px; }
+  .layers button[aria-pressed=false]:hover { background: var(--panel); }
+  #download { color: var(--dim); font-weight: 600; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 10px; }
+  #download:hover { background: var(--panel); color: var(--text); }
 
-  .below { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 18px; }
-  .layers { display: flex; gap: 4px; }
-  #download { color: var(--cobalt); font-weight: 600; font-size: 14px; }
-  .layers button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--puddle); font-weight: 600; }
-  .layers button[aria-pressed=true] { background: var(--ink); color: var(--mist); }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 20px; box-shadow: 0 1px 2px #1d24330a; }
+  .card-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--edge); }
+  .card-head svg.i { width: 30px; height: 30px; stroke-width: 1.5; }
+  .card-head h2 { margin: 0; font-size: 17px; }
+  .card-head p { margin: 0; color: var(--dim); font-size: 12.5px; }
+  .search { margin-left: auto; position: relative; width: min(260px, 40%); }
+  .search svg.i { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--faint); }
+  .search input { width: 100%; border: 1px solid var(--edge-2); border-radius: 12px; padding: 9px 12px 9px 36px; background: var(--panel); }
 
-  /* controls */
-  main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 48px; }
-  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); }
-  .tabs button { border: 0; background: none; padding: 10px 0; font-size: 17px; font-weight: 600; color: var(--puddle); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-  .tabs button[aria-selected=true] { color: var(--ink); border-color: var(--cobalt); }
-  .panel { padding-top: 22px; }
-
-  .keys { display: grid; grid-template-columns: 220px 1fr; gap: 28px; }
-  .current { position: sticky; top: 16px; align-self: start; }
-  .current .cap { width: 96px; height: 96px; border-radius: 12px; background: var(--cap); box-shadow: inset 0 -10px 0 #d3d8dc, 0 2px 0 #b9c1c8;
-                  display: grid; place-items: center; font-weight: 800; font-size: 22px; padding: 6px; text-align: center; overflow-wrap: anywhere; }
-  .current p { margin: 12px 0; color: var(--puddle); }
-  .current label { display: block; font-size: 13px; color: var(--puddle); margin-bottom: 4px; }
-  .current .raw { display: flex; gap: 6px; }
-  .current input { width: 100px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: var(--mist); font-variant-numeric: tabular-nums; }
-  .group h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--puddle); }
+  .km { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  .km-side { padding: 18px 20px; border-right: 1px solid var(--edge); }
+  .sel { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: start; }
+  .sel small { color: var(--dim); font-size: 12px; }
+  .cap { width: 80px; height: 62px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+         font-weight: 800; font-size: 19px; padding: 4px; text-align: center; overflow-wrap: anywhere; line-height: 1.15; }
+  #hex { width: 100%; min-width: 0; border: 1px solid var(--edge); border-radius: 10px; padding: 8px 10px; background: var(--soft); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  #where { color: var(--dim); font-size: 12.5px; margin: 12px 0; }
+  #assign { width: 100%; justify-content: center; }
+  .km-side h3, .group h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
+  .cats { margin-top: 20px; }
+  .cats button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: none; padding: 7px 10px; border-radius: 9px; cursor: pointer; text-align: left; }
+  .cats button:hover { background: var(--soft); }
+  .cats button[aria-current=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cats button span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #palette { position: relative; padding: 18px 22px; max-height: 560px; overflow-y: auto; scroll-behavior: smooth; }
   .group { margin-bottom: 18px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { min-width: 44px; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--mist); cursor: pointer; font-size: 13px; font-weight: 600; }
-  .chip:hover { border-color: var(--ink); }
-  .chip[aria-current=true] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { min-width: 38px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--edge-2); background: var(--panel); cursor: pointer; font-size: 13px; font-weight: 600;
+          box-shadow: 0 1px 0 var(--edge-2); transition: border-color .12s, background .12s; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-current=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .light { display: grid; grid-template-columns: 1fr 300px; gap: 36px; }
-  .light h3 { font-size: 14px; font-weight: 600; color: var(--puddle); margin: 0 0 10px; }
-  .effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
-  .effects .chip { text-align: left; padding: 10px 12px; font-size: 14px; }
-  .dial { margin-bottom: 22px; }
-  .dial output { float: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-  input[type=range] { width: 100%; accent-color: var(--cobalt); }
-  .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--mist); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
-  .swatches input { width: 34px; height: 34px; border: 0; padding: 0; background: none; cursor: pointer; }
-  .note { color: var(--puddle); font-size: 14px; max-width: 60ch; }
-  .empty { padding: 28px 0; max-width: 52ch; }
+  /* right: lighting */
+  .right { grid-area: right; align-self: start; position: sticky; top: 18px; }
+  .rp { padding: 20px 22px; }
+  .rp + .rp { border-top: 1px solid var(--edge); }
+  .rp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .rp-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .link { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; }
+  .effects { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .effects:not(.all) .fx:nth-child(n+9) { display: none; }
+  .fx { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 10px; border-radius: 14px; border: 1px solid var(--edge);
+        background: var(--panel); cursor: pointer; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.2; }
+  .fx:hover { border-color: var(--edge-2); background: var(--soft); }
+  .fx i { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(from var(--a, 0deg), var(--glow), #ffffff00 65%, var(--glow)); box-shadow: inset 0 0 0 3px #ffffffaa, 0 0 0 1px var(--edge); }
+  .fx.off i { background: var(--edge); }
+  .fx[aria-current=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #f7f9ff; }
+  .fx[aria-current=true]::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; display: grid; place-items: center; }
+
+  .colors { display: grid; gap: 14px; }
+  .preview { display: flex; align-items: center; gap: 10px; }
+  .preview .dot { width: 44px; height: 44px; border-radius: 12px; background: var(--glow); box-shadow: 0 6px 16px -4px var(--glow); flex: none; }
+  #hexcolor { width: 110px; border: 1px solid var(--edge-2); border-radius: 10px; padding: 8px 10px; font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
+  #color { width: 40px; height: 38px; padding: 3px; border: 1px solid var(--edge-2); border-radius: 10px; cursor: pointer; background: var(--panel); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+  .swatches button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--edge-2); cursor: pointer; transition: transform .12s; }
+  .swatches button:hover { transform: scale(1.12); }
+  .sub { color: var(--dim); font-size: 12.5px; margin-bottom: 8px; }
+
+  .dial { display: grid; grid-template-columns: 90px 1fr 46px; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dial label { font-weight: 600; }
+  .dial output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 0; border-radius: 99px; cursor: pointer;
+                      background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p, 50%) 100% no-repeat, var(--edge); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); box-shadow: 0 2px 6px #1d243340; }
+  #hue { height: 12px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  #sat { height: 12px; background: linear-gradient(90deg, #fff, var(--hue)); }
+  #hue::-webkit-slider-thumb, #sat::-webkit-slider-thumb { width: 20px; height: 20px; border: 3px solid #fff; background: transparent; box-shadow: 0 0 0 1px #1d243366, 0 2px 6px #1d243340; }
+  .note { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--soft); color: var(--dim); font-size: 12.5px; }
+  .note svg.i { width: 18px; height: 18px; }
+  .empty { padding: 22px; color: var(--dim); }
+  footer { grid-column: 2 / -1; color: var(--faint); font-size: 12px; }
+  .toast { position: fixed; right: 22px; bottom: 22px; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 18px;
+           background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 18px 40px -12px #1d243355; animation: rise .35s ease-out; }
+  .toast svg.i { color: var(--accent); }
+  .toast span { font-weight: 600; }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+
+  /* narrower: sidebar becomes an icon rail, then lighting moves under the keymap */
+  @media (max-width: 1440px) {
+    .app { grid-template-columns: 76px minmax(0, 1fr) 360px; }
+    .side { padding-inline: 12px; }
+    .brand span, .nav button span, .devcard { display: none; }
+    .nav button { justify-content: center; padding: 12px; }
+  }
+  @media (max-width: 1180px) {
+    .app { grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: "side top" "side center" "side right"; }
+    .right { position: static; }
+    .pick select { min-width: 0; }
+  }
   @media (max-width: 760px) {
-    .keys, .light { grid-template-columns: 1fr; }
-    .current { position: static; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-    #status { margin-left: 0; width: 100%; }
+    .app { grid-template-columns: 1fr; grid-template-areas: "top" "center" "right"; padding: 14px; }
+    .side { display: none; }
+    .top { flex-wrap: wrap; }
+    .km { grid-template-columns: 1fr; }
+    .km-side { border-right: 0; border-bottom: 1px solid var(--edge); }
+    footer { grid-column: 1; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1 class="brand">Rainy75 <span>config</span></h1>
-  <select id="variant" aria-label="Phiên bản bàn phím"></select>
-  <input type="file" id="jsonfile" accept=".json,.JSON" hidden>
-  <span id="status">Chưa kết nối</span>
-  <button class="btn" id="connect">Kết nối bàn phím</button>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-kb" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 13h.01M9 13h.01M12 13h.01M15 13h.01M18 13h.01M8 16h8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3C9 7.5 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
 
-<div class="stage">
-  <svg id="board" role="group" aria-label="Bàn phím"></svg>
-  <div id="hint"><p>Cắm Rainy75 bằng dây USB hoặc dongle 2.4G, rồi bấm Kết nối bàn phím.</p></div>
-  <div class="below">
-    <div class="layers" id="layers" aria-label="Layer"></div>
-    <a id="download" title="File JSON gốc của Wobkey cho phiên bản và chế độ đang chọn, dùng cho usevia.app">Tải file JSON cho VIA</a>
-  </div>
-</div>
-
-<main>
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="keys">Phím</button>
-    <button role="tab" aria-selected="false" data-tab="light">Đèn</button>
-  </div>
-
-  <section class="panel" id="tab-keys">
-    <div class="keys">
-      <div class="current">
-        <div class="cap" id="cap">?</div>
-        <p id="where">Bấm một phím trên hình để đổi.</p>
-        <label for="hex">Mã keycode</label>
-        <div class="raw"><input id="hex" placeholder="0x0004" spellcheck="false"><button class="btn quiet" id="assign">Gán</button></div>
-      </div>
-      <div id="palette"></div>
+<div class="app">
+  <aside class="side">
+    <h1 class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3ff"/><stop offset="1" stop-color="#3d6ef5"/></linearGradient></defs><path d="M16 3C11 10 7 14.5 7 19a9 9 0 0 0 18 0c0-4.5-4-9-9-16z" fill="url(#drop)"/><path d="M12 19.5a4 4 0 0 0 4 4" stroke="#fff" stroke-opacity=".8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Rainy75</span>
+    </h1>
+    <nav class="nav" id="nav">
+      <button data-go="keymap" aria-current="true"><svg class="i"><use href="#i-kb"/></svg><span data-i18n="nav.keys"></span></button>
+      <button data-go="lighting" aria-current="false"><svg class="i"><use href="#i-sun"/></svg><span data-i18n="nav.light"></span></button>
+    </nav>
+    <div class="devcard">
+      <svg class="kb" viewBox="0 0 160 64" aria-hidden="true"><rect x="2" y="6" width="156" height="54" rx="9" fill="#3a4357"/><g fill="#fff">
+        <rect x="9" y="13" width="14" height="10" rx="2" fill="#d6dbe5"/><rect x="26" y="13" width="14" height="10" rx="2"/><rect x="43" y="13" width="14" height="10" rx="2"/><rect x="60" y="13" width="14" height="10" rx="2"/><rect x="77" y="13" width="14" height="10" rx="2"/><rect x="94" y="13" width="14" height="10" rx="2"/><rect x="111" y="13" width="14" height="10" rx="2"/><rect x="128" y="13" width="23" height="10" rx="2" fill="#d6dbe5"/>
+        <rect x="9" y="27" width="20" height="10" rx="2" fill="#d6dbe5"/><rect x="32" y="27" width="14" height="10" rx="2"/><rect x="49" y="27" width="14" height="10" rx="2"/><rect x="66" y="27" width="14" height="10" rx="2"/><rect x="83" y="27" width="14" height="10" rx="2"/><rect x="100" y="27" width="14" height="10" rx="2"/><rect x="117" y="27" width="34" height="10" rx="2" fill="#d6dbe5"/>
+        <rect x="9" y="41" width="20" height="10" rx="2" fill="#d6dbe5"/><rect x="32" y="41" width="70" height="10" rx="2"/><rect x="105" y="41" width="14" height="10" rx="2" fill="#d6dbe5"/><rect x="122" y="41" width="29" height="10" rx="2" fill="#6f9bff"/></g></svg>
+      <b>Rainy75</b>
+      <span data-i18n="dev.sub"></span>
+      <dl>
+        <dt data-i18n="dev.model"></dt><dd id="dev-model">—</dd>
+        <dt data-i18n="dev.conn"></dt><dd id="dev-conn">—</dd>
+        <dt>VIA</dt><dd id="dev-via">—</dd>
+      </dl>
     </div>
-  </section>
+  </aside>
 
-  <section class="panel" id="tab-light" hidden>
-    <div class="light" id="lightui">
-      <div>
-        <h3>Hiệu ứng</h3>
+  <header class="top">
+    <label for="variant" data-i18n="device"></label>
+    <div class="pick"><select id="variant"></select></div>
+    <input type="file" id="jsonfile" accept=".json,.JSON" hidden>
+    <span id="status"></span>
+    <span class="spacer"></span>
+    <div class="seg" id="lang" aria-label="Language"></div>
+    <button class="btn quiet" id="connect"><svg class="i"><use href="#i-plug"/></svg><span id="connect-t" data-i18n="connect"></span></button>
+    <button class="btn" id="save"><svg class="i"><use href="#i-save"/></svg><span data-i18n="save"></span></button>
+  </header>
+
+  <main class="center">
+    <div class="stage">
+      <svg id="board" role="group" data-i18n-label="board"></svg>
+      <div id="hint"><p data-i18n="hint"></p></div>
+    </div>
+    <div class="below">
+      <div class="seg layers" id="layers" data-i18n-label="layers"></div>
+      <a id="download" data-i18n-title="dl.title"><svg class="i"><use href="#i-layers"/></svg><span data-i18n="dl"></span></a>
+    </div>
+
+    <section class="card" id="keymap">
+      <div class="card-head">
+        <svg class="i"><use href="#i-kb"/></svg>
+        <div><h2 data-i18n="km.title"></h2><p data-i18n="km.sub"></p></div>
+        <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="search" type="search" data-i18n-ph="search"></label>
+      </div>
+      <div class="km">
+        <div class="km-side">
+          <div class="sel">
+            <small data-i18n="cur.title"></small><small><label for="hex" data-i18n="kc.label"></label></small>
+            <div class="cap" id="cap">?</div><input id="hex" placeholder="0x0004" spellcheck="false">
+          </div>
+          <p id="where"></p>
+          <button class="btn" id="assign"><span data-i18n="assign"></span></button>
+          <div class="cats"><h3 data-i18n="cats"></h3><div id="cats"></div></div>
+        </div>
+        <div id="palette"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="right card" id="lighting">
+    <div id="lightui">
+      <div class="rp">
+        <div class="rp-head"><h3><svg class="i"><use href="#i-spark"/></svg><span data-i18n="fx"></span></h3><button class="link" id="more"></button></div>
         <div class="effects" id="effects"></div>
       </div>
-      <div>
-        <div class="dial"><label for="bright">Độ sáng</label> <output id="brightv"></output><input type="range" id="bright" min="0" max="9"></div>
-        <div class="dial"><label for="speed">Tốc độ</label> <output id="speedv"></output><input type="range" id="speed" min="0" max="4"></div>
-        <div class="dial">
-          <h3>Màu</h3>
-          <div class="swatches" id="swatches"><input type="color" id="color" aria-label="Chọn màu khác"></div>
+      <div class="rp">
+        <div class="rp-head"><h3><svg class="i"><use href="#i-drop"/></svg><span data-i18n="color"></span></h3></div>
+        <div class="colors">
+          <div class="preview"><span class="dot"></span><input id="hexcolor" spellcheck="false" maxlength="7" data-i18n-label="color.other"><input type="color" id="color" data-i18n-label="color.other"></div>
+          <div class="dial"><label for="hue" data-i18n="hue"></label><input type="range" id="hue" min="0" max="255"><output id="huev"></output></div>
+          <div class="dial"><label for="sat" data-i18n="sat"></label><input type="range" id="sat" min="0" max="255"><output id="satv"></output></div>
+          <div><div class="sub" data-i18n="presets"></div><div class="swatches" id="swatches"></div></div>
         </div>
-        <button class="btn" id="save">Lưu vào bàn phím</button>
-        <p class="note">Thay đổi có hiệu lực ngay. Bấm Lưu để giữ lại sau khi rút dây.</p>
+      </div>
+      <div class="rp">
+        <div class="rp-head"><h3><svg class="i"><use href="#i-sliders"/></svg><span data-i18n="fxset"></span></h3></div>
+        <div class="dial"><label for="bright" data-i18n="bright"></label><input type="range" id="bright" min="0" max="9"><output id="brightv"></output></div>
+        <div class="dial"><label for="speed" data-i18n="speed"></label><input type="range" id="speed" min="0" max="4"><output id="speedv"></output></div>
+        <p class="note"><svg class="i"><use href="#i-info"/></svg><span data-i18n="save.note"></span></p>
       </div>
     </div>
     <div class="empty" id="nolight" hidden></div>
-  </section>
-</main>
+  </aside>
+
+  <footer>Rainy75 Config · <span data-i18n="footer"></span></footer>
+  <div class="toast" id="update" role="status" hidden>
+    <svg class="i"><use href="#i-save"/></svg><span id="upd-t"></span>
+    <button class="link" id="upd-later" data-i18n="upd.later"></button>
+    <button class="btn" id="upd-go" data-i18n="upd.go"></button>
+  </div>
+</div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

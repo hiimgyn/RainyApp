@@ -12,7 +12,7 @@ fn open() -> Result<(HidDevice, u16), String> {
     let info = api
         .device_list()
         .find(|d| d.vendor_id() == VID && d.usage_page() == USAGE_PAGE)
-        .ok_or("Không tìm thấy Rainy75 (cắm dây USB; Linux cần udev rule)")?;
+        .ok_or("E_NOT_FOUND")?; // i18n key, translated in web/i18n.js
     Ok((info.open_device(&api).map_err(|e| e.to_string())?, info.product_id()))
 }
 

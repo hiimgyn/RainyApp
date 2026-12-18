@@ -1,13 +1,47 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Rainy75",
-  "version": "0.1.0",
-  "identifier": "app.rainy75.config",
-  "build": { "frontendDist": "../web" },
+  "productName": "Rainy75 Config",
+  "version": "1.0.0",
+  "identifier": "app.rainyapp.config",
+  "build": {
+    "frontendDist": "../web"
+  },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "Rainy75 Config", "width": 1180, "height": 760 }],
-    "security": { "csp": null }
+    "windows": [
+      {
+        "title": "Rainy75 Config",
+        "width": 1600,
+        "height": 940,
+        "minWidth": 1000,
+        "minHeight": 680
+      }
+    ],
+    "security": {
+      "csp": null
+    }
   },
-  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png"] }
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1NzlFNUZFM0U5Q0ZEMTQKUldRVS9adysvdVY1UmY5eUhoV2RQSGxRbldFcHRNOHpJNkJmNUVUV2FiVy9lNWlQU2tPUkxPQVUK",
+      "endpoints": [
+        "https://github.com/hiimgyn/RainyApp/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
 }

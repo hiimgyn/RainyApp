@@ -13,6 +13,8 @@ fn hid_pid(kb: tauri::State<hid::Keyboard>) -> Result<u16, String> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build()) // checks GitHub Releases' latest.json
+        .plugin(tauri_plugin_process::init()) // relaunch after an update
         .manage(hid::Keyboard::default())
         .invoke_handler(tauri::generate_handler![hid_send, hid_pid])
         .run(tauri::generate_context!())

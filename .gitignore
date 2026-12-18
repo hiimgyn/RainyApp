@@ -3,3 +3,5 @@ src-tauri/gen/
 .vercel/
 .env*
 .playwright-mcp/
+privatekeys/*
+privatekeys

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainy75</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --overcast: #dce1e6; --mist: #eef1f4; --ink: #24303b; --puddle: #7a8a99; --line: #c3cbd3;
+    --case: #46535f; --cap: #f4f4f1; --cobalt: #2b5fd9; --warn: #b3401e;
+    font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #cfd6dd 0, var(--overcast) 340px); }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  header { max-width: 1180px; margin: 0 auto; padding: 22px 28px 0; display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; }
+  .brand { font-weight: 800; font-size: 26px; letter-spacing: -0.03em; margin: 0; }
+  .brand span { font-weight: 400; color: var(--puddle); }
+  select#variant { border: 1px solid var(--line); background: var(--mist); border-radius: 8px; padding: 7px 10px; }
+  #status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--puddle); }
+  #status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  #status.live { color: var(--ink); }
+  #status.live::before { background: #2f9e6a; box-shadow: 0 0 0 3px #2f9e6a33; }
+  #status.err { color: var(--warn); }
+  #status.err::before { background: var(--warn); }
+  .btn { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; background: var(--ink); color: var(--mist); }
+  .btn.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn:hover { filter: brightness(1.15); }
+
+  /* the board is the hero */
+  .stage { max-width: 1180px; margin: 0 auto; padding: 26px 28px 0; position: relative; }
+  #board { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 24px #24303b38); }
+  #board .k { cursor: pointer; }
+  #board .k:hover .face { fill: #ffffff; }
+  #board .k.mod:hover .face { fill: #cbd4dc; }
+  #board .k.on .face { fill: var(--cobalt); }
+  #board .k.on text { fill: #fff; }
+  #board text { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; fill: var(--ink); pointer-events: none; }
+  #glow rect { transition: fill .3s, opacity .3s; }
+  #glow.fx rect { animation: ripple var(--dur, 2s) ease-in-out infinite; animation-delay: calc(var(--d) * var(--dur, 2s) / -16); }
+  @keyframes ripple { 50% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) { #glow.fx rect { animation: none; } }
+  #hint { position: absolute; inset: 26px 28px 0; display: grid; place-items: center; pointer-events: none; }
+  #hint p { margin: 0; padding: 12px 18px; border-radius: 10px; background: #24303be6; color: var(--mist); max-width: 34ch; text-align: center; }
+
+  .layers { display: flex; gap: 4px; margin: 18px 0 0; }
+  .layers button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--puddle); font-weight: 600; }
+  .layers button[aria-pressed=true] { background: var(--ink); color: var(--mist); }
+
+  /* controls */
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 48px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); }
+  .tabs button { border: 0; background: none; padding: 10px 0; font-size: 17px; font-weight: 600; color: var(--puddle); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected=true] { color: var(--ink); border-color: var(--cobalt); }
+  .panel { padding-top: 22px; }
+
+  .keys { display: grid; grid-template-columns: 220px 1fr; gap: 28px; }
+  .current { position: sticky; top: 16px; align-self: start; }
+  .current .cap { width: 96px; height: 96px; border-radius: 12px; background: var(--cap); box-shadow: inset 0 -10px 0 #d3d8dc, 0 2px 0 #b9c1c8;
+                  display: grid; place-items: center; font-weight: 800; font-size: 22px; padding: 6px; text-align: center; overflow-wrap: anywhere; }
+  .current p { margin: 12px 0; color: var(--puddle); }
+  .current label { display: block; font-size: 13px; color: var(--puddle); margin-bottom: 4px; }
+  .current .raw { display: flex; gap: 6px; }
+  .current input { width: 100px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: var(--mist); font-variant-numeric: tabular-nums; }
+  .group h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--puddle); }
+  .group { margin-bottom: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-width: 44px; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--mist); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-current=true] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+
+  .light { display: grid; grid-template-columns: 1fr 300px; gap: 36px; }
+  .light h3 { font-size: 14px; font-weight: 600; color: var(--puddle); margin: 0 0 10px; }
+  .effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+  .effects .chip { text-align: left; padding: 10px 12px; font-size: 14px; }
+  .dial { margin-bottom: 22px; }
+  .dial output { float: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--cobalt); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--mist); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+  .swatches input { width: 34px; height: 34px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .note { color: var(--puddle); font-size: 14px; max-width: 60ch; }
+  .empty { padding: 28px 0; max-width: 52ch; }
+  @media (max-width: 760px) {
+    .keys, .light { grid-template-columns: 1fr; }
+    .current { position: static; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    #status { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand">Rainy75 <span>config</span></h1>
+  <select id="variant" aria-label="Phiên bản bàn phím"></select>
+  <input type="file" id="jsonfile" accept=".json,.JSON" hidden>
+  <span id="status">Chưa kết nối</span>
+  <button class="btn" id="connect">Kết nối bàn phím</button>
+</header>
+
+<div class="stage">
+  <svg id="board" role="group" aria-label="Bàn phím"></svg>
+  <div id="hint"><p>Cắm Rainy75 bằng dây USB hoặc dongle 2.4G, rồi bấm Kết nối bàn phím.</p></div>
+  <div class="layers" id="layers" aria-label="Layer"></div>
+</div>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="keys">Phím</button>
+    <button role="tab" aria-selected="false" data-tab="light">Đèn</button>
+  </div>
+
+  <section class="panel" id="tab-keys">
+    <div class="keys">
+      <div class="current">
+        <div class="cap" id="cap">?</div>
+        <p id="where">Bấm một phím trên hình để đổi.</p>
+        <label for="hex">Mã keycode</label>
+        <div class="raw"><input id="hex" placeholder="0x0004" spellcheck="false"><button class="btn quiet" id="assign">Gán</button></div>
+      </div>
+      <div id="palette"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-light" hidden>
+    <div class="light" id="lightui">
+      <div>
+        <h3>Hiệu ứng</h3>
+        <div class="effects" id="effects"></div>
+      </div>
+      <div>
+        <div class="dial"><label for="bright">Độ sáng</label> <output id="brightv"></output><input type="range" id="bright" min="0" max="9"></div>
+        <div class="dial"><label for="speed">Tốc độ</label> <output id="speedv"></output><input type="range" id="speed" min="0" max="4"></div>
+        <div class="dial">
+          <h3>Màu</h3>
+          <div class="swatches" id="swatches"><input type="color" id="color" aria-label="Chọn màu khác"></div>
+        </div>
+        <button class="btn" id="save">Lưu vào bàn phím</button>
+        <p class="note">Thay đổi có hiệu lực ngay. Bấm Lưu để giữ lại sau khi rút dây.</p>
+      </div>
+    </div>
+    <div class="empty" id="nolight" hidden></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
